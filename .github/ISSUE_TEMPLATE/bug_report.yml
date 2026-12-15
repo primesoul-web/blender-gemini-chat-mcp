@@ -1,0 +1,60 @@
+name: Bug Report
+description: Report a bug or compatibility issue in Blender Chat MCP
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an issue! Please fill in the environment details below so we can reproduce it quickly.
+  - type: input
+    id: addon-version
+    attributes:
+      label: Add-on Version
+      placeholder: e.g., v2.2.2
+    validations:
+      required: true
+  - type: input
+    id: blender-version
+    attributes:
+      label: Blender Version & OS
+      placeholder: e.g., Blender 3.3.0 on Windows 10, or Blender 4.3.2 on Linux
+    validations:
+      required: true
+  - type: dropdown
+    id: client
+    attributes:
+      label: AI Client / MCP Host
+      options:
+        - Gemini Web (Custom Connected App)
+        - Claude (Custom Connector)
+        - ChatGPT (Custom MCP App)
+        - Local MCP Client / Desktop
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: toolset
+    attributes:
+      label: Active Tool Set
+      options:
+        - All (114)
+        - Core (29)
+        - Modeling (67)
+        - Animation (33)
+        - Presentation (46)
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of the error, tool name, and steps to reproduce.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Bridge / Blender Console Output (Sanitized)
+      description: Paste any error messages here (remove any pairing codes or tokens first).
+      render: text

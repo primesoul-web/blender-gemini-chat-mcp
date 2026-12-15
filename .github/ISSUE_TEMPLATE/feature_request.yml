@@ -1,0 +1,17 @@
+name: Feature Request
+description: Suggest a new Blender MCP tool, workflow preset, or improvement
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Feature Description
+      description: Describe the Blender workflow or tool you'd like added or improved.
+    validations:
+      required: true
+  - type: input
+    id: blender-versions
+    attributes:
+      label: Target Blender Version(s)
+      placeholder: e.g., Blender 3.3+, 4.2 LTS, 5.x

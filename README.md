@@ -19,19 +19,42 @@ Connect Google Gemini Web, Claude & ChatGPT with Blender using Model Context Pro
 [![OAuth 2.1](https://img.shields.io/badge/Auth-OAuth%202.1%20%2B%20PKCE-6f42c1?style=flat-square)](#step-4-start-the-bridge-choose-tool-set--permissions)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue?style=flat-square)](LICENSE)
 
-[Download Add-on Build (v2.2.2 ZIP)](../../releases/tag/v2.2.2) · [Upload AI Workflow Guide (.md)](docs/Blender_Chat_MCP_2.2.2_AI_Workflow_Guide.md) · [114-Tool Reference](docs/TOOLS_REFERENCE.md) · [3.3–5.3 Compatibility Audit](docs/COMPATIBILITY_AUDIT_2.2.2.md) · [Changelog](CHANGELOG.md)
+[Download Add-on Build (v2.2.2 ZIP)](../../releases/tag/v2.2.2) · [Upload AI Workflow Guide (.md)](docs/Blender_Chat_MCP_2.2.2_AI_Workflow_Guide.md) · [114-Tool Reference](docs/TOOLS_REFERENCE.md) · [3.3–5.3 Compatibility Audit](docs/COMPATIBILITY_AUDIT_2.2.2.md) · [Discussions](../../discussions) · [Changelog](CHANGELOG.md)
 
 </div>
 
-## Powering Blender with Web Chat AI over MCP (Zero API Costs)
+## Why Use This? (Zero API Cost, Full Blender Control)
 
-Connect **Gemini Web**, **Claude**, **ChatGPT**, or **local desktop MCP clients** straight to the active **Blender** scene on your computer—using your existing web chat subscription instead of paying for external API tokens.
+Most Blender AI bridges force you to pay for API keys and run an external desktop client. **Web Chat Blender MCP** connects the **Gemini Web**, **Claude**, and **ChatGPT** chats you already use directly to the live Blender scene on your machine:
 
 - **No API Key Needed** — pairs securely with Gemini Web Custom Connected Apps, Claude Custom Connectors, and ChatGPT MCP Apps via Cloudflare Tunnel + OAuth 2.1 + one-time Pairing Code
 - **114 Built-In MCP Tools** across **5 Selectable Tool Sets** (`All`, `Core`, `Modeling`, `Animation`, `Presentation`)
 - **Zero Third-Party Dependencies** — runs on Blender's bundled Python (or Python 3.10+ standard library)
 - **Strict Opt-In Safety Gates** — starts read-only every session; scene edits, deletion, file writes, and Python script execution are separate toggles in Blender
-- **Batching & One-Step Undo** — chain `1–25` edits (`$1.name`, `$last.name`) with `dry_run` preflight and revert with a single `undo`
+- **Atomic Batching & One-Step Undo** — chain `1–25` edits (`$1.name`, `$last.name`) with `dry_run` preflight and revert with a single `undo`
+
+<!-- Optional: Once you record a 20s screen capture of Gemini building a scene in Blender, save it as assets/demo.gif and uncomment below:
+<p align="center">
+  <img src="assets/demo.gif" alt="Gemini Web controlling Blender 3.3 live via MCP" width="760">
+</p>
+-->
+
+### What 114 Tools Give You Out of the Box
+
+| Category | Highlight Tools |
+| --- | --- |
+| **Scene & Spatial QA** | `scene_info`, `scene_tree`, `find_objects`, `measure_objects`, `analyze_mesh`, `objects_in_camera_view`, `validate_scene`, `scene_diff` |
+| **Modeling & Layout** | `create_primitive`, `create_mesh`, `mesh_edit`, `mark_edges`, `uv_unwrap`, `boolean_operation`, `place_relative`, `align_objects`, `distribute_objects`, `drop_to_surface` |
+| **GeoNodes & Shape Keys** | `add_geometry_nodes` (`GRID_ARRAY`, `SCATTER_ON_SURFACE`, `CURVE_TO_PIPE`, `NOISE_DISPLACE`), `set_geometry_nodes_input`, `create_shape_key`, `displace_shape_key` |
+| **Lookdev & Studio** | `create_material_preset` (15 procedural shaders), `create_node_material`, `setup_studio`, `create_lighting_rig`, `camera_frame_objects`, `set_world_background` |
+| **Rigging, Anim & Physics** | `create_armature`, `pose_bone`, `parent_with_weights`, `keyframe_transform`, `create_turntable`, `settle_physics`, `add_physics`, `bake_physics` |
+| **Workflow & Safety** | `batch` (up to 25 steps + `$last.name` chaining), `undo` / `redo`, `export_object` (`GLB`/`FBX`/`OBJ`/`STL`/`PLY`), `render_image`, `execute_python` (local review) |
+
+```mermaid
+flowchart LR
+    Chat["Gemini Web / Claude / ChatGPT\n(No API Key)"] <-->|"HTTPS (Cloudflare Tunnel)\nOAuth 2.1 + PKCE + Pairing Code"| Bridge["bridge.py\n(Python stdlib MCP Server)"]
+    Bridge <-->|"IPC JSON"| Blender["Blender 3.3 – 5.3 Add-on\n(114 Tools + Opt-In Safety Gates)"]
+```
 
 ---
 
@@ -51,6 +74,7 @@ It teaches your AI chat exact rules upfront:
 | Path | Description |
 | --- | --- |
 | [`assets/hero-banner.png`](assets/hero-banner.png) | Repository hero banner (`PNG`) |
+| [`assets/social-preview.png`](assets/social-preview.png) | `1280×640` GitHub social preview card (`PNG`) |
 | [`blender_chat_mcp/`](blender_chat_mcp/) | Full add-on source code (24 Python modules, zero external packages) |
 | [`dist/Blender_Chat_MCP_2.2.2.zip`](dist/Blender_Chat_MCP_2.2.2.zip) | Ready-to-install Blender add-on build ZIP (`v2.2.2`) |
 | [`scripts/build.py`](scripts/build.py) | Script to rebuild `dist/Blender_Chat_MCP_<version>.zip` from source |
