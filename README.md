@@ -18,6 +18,7 @@ Connect Google Gemini Web, Claude & ChatGPT with Blender using Model Context Pro
 [![No API Key](https://img.shields.io/badge/API%20Key-Not%20Required-2ea44f?style=flat-square)](#step-5-connect-your-ai-chat)
 [![OAuth 2.1](https://img.shields.io/badge/Auth-OAuth%202.1%20%2B%20PKCE-6f42c1?style=flat-square)](#step-4-start-the-bridge-choose-tool-set--permissions)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue?style=flat-square)](LICENSE)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-primesoul-web-blender-gemini-chat-mcp-abfcf8ef/badge.svg)](https://www.tensorblock.co/mcp/servers/github-primesoul-web-blender-gemini-chat-mcp-abfcf8ef)
 
 [Download Add-on Build (v2.2.2 ZIP)](../../releases/tag/v2.2.2) · [Upload AI Workflow Guide (.md)](docs/Blender_Chat_MCP_2.2.2_AI_Workflow_Guide.md) · [114-Tool Reference](docs/TOOLS_REFERENCE.md) · [3.3–5.3 Compatibility Audit](docs/COMPATIBILITY_AUDIT_2.2.2.md) · [Discussions](../../discussions) · [Changelog](CHANGELOG.md)
 
