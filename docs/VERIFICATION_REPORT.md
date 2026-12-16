@@ -41,14 +41,14 @@ flowchart LR
 
 ## 3. Automated QA Results (Linux, Blender 4.3.2)
 
-Source logs preserved in [`qa/`](../qa/):
+Source matrix logs preserved in [`qa/matrix/`](../qa/matrix/) (see also [`COMPATIBILITY_AUDIT_2.2.2.md`](COMPATIBILITY_AUDIT_2.2.2.md) for the full 8-build `3.3.0`–`5.3.0` matrix):
 
-| Suite | Log | Scope & Outcome |
+| Suite | Preserved Matrix Logs | Scope & Outcome |
 | --- | --- | --- |
-| **Targeted 2.2.1 Hotfix** | [`qa/hotfix/targeted.log`](../qa/hotfix/targeted.log) | Reproduced original `BMEdge` invalidation on 2.2.0; verified `CREASE` and `BEVEL_WEIGHT` create/update/clear and in-place ZIP upgrade + dependency reload on 2.2.1. |
-| **Graphical 2.2.1 Suite** | [`qa/hotfix/gui.log`](../qa/hotfix/gui.log) | Verified all 37 new 2.2 tools in graphical Blender (`ALL` 59,156 B, `CORE` 14,935 B, `MODELING` 34,572 B, `ANIMATION` 17,376 B, `PRESENTATION` 22,478 B), invalid/permission denials, one-step batch undo/redo, manual-change guard, rigid settle & bake/cancel, all 4 Geometry Nodes presets, studio framing, capture labels, and viewport restoration. |
-| **Background 2.2 Suite** | [`qa/run_background.log`](../qa/run_background.log) | Verified 34 tools runnable headless without a display (`graphical: False`). |
-| **2.1 Regression Suite** | [`qa/regression.log`](../qa/regression.log) | Verified all 77 legacy 2.1 schemas, 36 legacy 2.0 contracts, OAuth DCR/static/PKCE/refresh, quick/external/local modes, and all 6 exporters (`GLB`, `GLTF`, `OBJ`, `STL`, `PLY`, `FBX`). |
+| **Targeted Hotfix (`hotfix`)** | [`qa/matrix/base330/hotfix.log`](../qa/matrix/base330/hotfix.log) / [`qa/matrix/final/3.3.0/hotfix.log`](../qa/matrix/final/3.3.0/hotfix.log) | Reproduced original `BMEdge` invalidation on 2.2.0; verified `CREASE` and `BEVEL_WEIGHT` create/update/clear and in-place ZIP upgrade + dependency reload. |
+| **Graphical 2.2 Suite (`release-gui`)** | [`qa/matrix/base330/release-gui.log`](../qa/matrix/base330/release-gui.log) / [`qa/matrix/final/3.3.0/release-gui.log`](../qa/matrix/final/3.3.0/release-gui.log) | Verified all 37 new 2.2 tools in graphical Blender (`ALL` 59,156 B, `CORE` 14,935 B, `MODELING` 34,572 B, `ANIMATION` 17,376 B, `PRESENTATION` 22,478 B), invalid/permission denials, one-step batch undo/redo, manual-change guard, rigid settle & bake/cancel, all 4 Geometry Nodes presets, studio framing, capture labels, and viewport restoration. |
+| **Background 2.2 Suite (`release-background`)** | [`qa/matrix/base330/release-bg.log`](../qa/matrix/base330/release-bg.log) / [`qa/matrix/final/3.3.0/release-background.log`](../qa/matrix/final/3.3.0/release-background.log) | Verified tools runnable headless without a display (`graphical: False`). |
+| **2.1 / 2.0 Regression Suite (`regress`)** | [`qa/matrix/base330/regress-gui.log`](../qa/matrix/base330/regress-gui.log) / [`qa/matrix/final/3.3.0/regress-gui.log`](../qa/matrix/final/3.3.0/regress-gui.log) | Verified legacy 2.1 schemas, legacy 2.0 contracts, OAuth DCR/static/PKCE/refresh, quick/external/local modes, and all 6 exporters (`GLB`, `GLTF`, `OBJ`, `STL`, `PLY`, `FBX`). |
 
 ---
 

@@ -27,7 +27,7 @@ def vector(low=-10000, high=10000):
     return array(number(low, high), 3, 3)
 
 
-def tool(name, description, properties=None, required=(), read_only=False, destructive=False):
+def tool(name, description, properties=None, required=(), read_only=False, destructive=False, idempotent=None):
     return {
         "name": name,
         "description": description,
@@ -39,6 +39,7 @@ def tool(name, description, properties=None, required=(), read_only=False, destr
         "annotations": {
             "readOnlyHint": read_only,
             "destructiveHint": destructive,
+            "idempotentHint": read_only if idempotent is None else idempotent,
             "openWorldHint": False,
         },
     }
@@ -85,19 +86,19 @@ NEW_TOOLS = (
          {**ANIM_TARGET, **ANIM_CHANNEL, **PAGE, "key_offset": integer(0, 1000000),
           "key_limit": integer(1, 100)}, ("owner", "name"), read_only=True),
     tool("apply_transform", "Bake transform channels into object data.",
-         {**OBJECT, "location": FLAG, "rotation": FLAG, "scale": FLAG}, ("name",), destructive=True),
+         {**OBJECT, "location": FLAG, "rotation": FLAG, "scale": FLAG}, ("name",), destructive=True, idempotent=True),
     tool("rename_object", "Rename object and optional data. Returns exact name.",
          {**OBJECT, "new_name": text(), "rename_data": FLAG}, ("name", "new_name")),
     tool("set_object_visibility", "Set view/render visibility, display type or in-front.",
          {**OBJECT, "hide_viewport": FLAG, "hide_render": FLAG, "show_in_front": FLAG,
-          "display_type": choice("BOUNDS", "WIRE", "SOLID", "TEXTURED")}, ("name",)),
+          "display_type": choice("BOUNDS", "WIRE", "SOLID", "TEXTURED")}, ("name",), idempotent=True),
     tool("create_empty", "Create an empty with display shape and transform.",
          {**OBJECT, **TRANSFORM, "display_size": number(0.01, 100),
           "display_type": choice("PLAIN_AXES", "ARROWS", "SINGLE_ARROW", "CIRCLE", "CUBE", "SPHERE", "CONE")},
          ("name",)),
     tool("look_at", "Aim a local track axis at a world point or object.",
          {**OBJECT, "target": text(), "point": vector(), "track_axis": choice("X", "Y", "Z", "-X", "-Y", "-Z"),
-          "up_axis": choice(*AXES)}, ("name",)),
+          "up_axis": choice(*AXES)}, ("name",), idempotent=True),
     tool("add_constraint", "Add object constraint with target, influence, axes or limits.",
          {**OBJECT, "kind": choice("TRACK_TO", "DAMPED_TRACK", "COPY_LOCATION", "COPY_ROTATION", "COPY_SCALE",
                                   "LIMIT_LOCATION", "LIMIT_ROTATION", "LIMIT_SCALE", "CHILD_OF"),
@@ -108,17 +109,17 @@ NEW_TOOLS = (
           "clip_start": number(.001, 100000), "clip_end": number(.002, 1000000), "ortho_scale": number(.001, 100000),
           "type": choice("PERSP", "ORTHO", "PANO"), "use_dof": FLAG, "focus_object": text(),
           "clear_focus": FLAG, "focus_distance": number(0, 100000), "f_stop": number(.1, 128), "make_active": FLAG},
-         ("name",)),
+         ("name",), idempotent=True),
     tool("update_light", "Edit light energy, color, size or beam.",
          {**OBJECT, "type": choice("POINT", "AREA", "SPOT", "SUN"), "energy": number(0, 1000000), "color": RGB,
           "size": number(.001, 10000), "spot_angle": number(1, 179), "spot_blend": number(0, 1),
-          "sun_angle": number(0, 180)}, ("name",)),
+          "sun_angle": number(0, 180)}, ("name",), idempotent=True),
     tool("update_material", "Edit Principled settings and preserve linked inputs.",
-         {**OBJECT, **MATERIAL_FIELDS}, ("name",)),
+         {**OBJECT, **MATERIAL_FIELDS}, ("name",), idempotent=True),
     tool("assign_material", "Assign existing material to a slot.",
-         {**OBJECT, "material": text(), "slot": integer(0, 63)}, ("name", "material")),
+         {**OBJECT, "material": text(), "slot": integer(0, 63)}, ("name", "material"), idempotent=True),
     tool("update_modifier", "Edit a modifier by exact name.",
-         {**OBJECT, "modifier": text(), **MODIFIER_FIELDS}, ("name", "modifier")),
+         {**OBJECT, "modifier": text(), **MODIFIER_FIELDS}, ("name", "modifier"), idempotent=True),
     tool("remove_modifier", "Remove a named modifier. Requires deletion.",
          {**OBJECT, "modifier": text()}, ("name", "modifier"), destructive=True),
     tool("mesh_edit", "Edit selected source mesh elements from Object Mode.",
@@ -130,14 +131,14 @@ NEW_TOOLS = (
           "indices": array(integer(0, 20000000), 1, 8192), "amount": number(-10, 10),
           "segments": integer(1, 8), "cuts": integer(1, 8)}, ("name", "operation"), destructive=True),
     tool("set_frame_range", "Set start, end or integer FPS.",
-         {"start": FRAMES, "end": FRAMES, "fps": integer(1, 240)}),
+         {"start": FRAMES, "end": FRAMES, "fps": integer(1, 240)}, idempotent=True),
     tool("keyframe_property", "Key a numeric, Boolean or enum RNA property.",
-         {**ANIM_TARGET, **ANIM_CHANNEL, "frame": FRAMES, "group": text()}, ("owner", "name", "path", "frame")),
+         {**ANIM_TARGET, **ANIM_CHANNEL, "frame": FRAMES, "group": text()}, ("owner", "name", "path", "frame"), idempotent=True),
     tool("set_interpolation", "Set interpolation and easing on matching keys.",
          {**ANIM_TARGET, **ANIM_CHANNEL, "start": FRAMES, "end": FRAMES, "interpolation": choice(
           "CONSTANT", "LINEAR", "BEZIER", "SINE", "QUAD", "CUBIC", "QUART", "QUINT", "EXPO", "CIRC",
           "BACK", "BOUNCE", "ELASTIC"), "easing": choice("AUTO", "EASE_IN", "EASE_OUT", "EASE_IN_OUT")},
-         ("owner", "name", "interpolation")),
+         ("owner", "name", "interpolation"), idempotent=True),
     tool("delete_keyframes", "Delete channel keys in inclusive interval. Requires deletion.",
          {**ANIM_TARGET, **ANIM_CHANNEL, "start": FRAMES, "end": FRAMES},
          ("owner", "name", "path", "start", "end"), destructive=True),
@@ -153,9 +154,9 @@ NEW_TOOLS = (
          ("file", "kind", "name")),
     tool("set_render_settings", "Set size, samples, denoising, transparency or format.",
          {"width": integer(4, 8192), "height": integer(4, 8192), "percentage": integer(1, 100),
-          "samples": integer(1, 4096), "denoise": FLAG, "transparent": FLAG, "format": choice(*OUTPUT_FORMATS)}),
+          "samples": integer(1, 4096), "denoise": FLAG, "transparent": FLAG, "format": choice(*OUTPUT_FORMATS)}, idempotent=True),
     tool("set_color_management", "Set view transform, look, exposure or gamma.",
-         {"view_transform": text(), "look": text(), "exposure": number(-20, 20), "gamma": number(.01, 5)}),
+         {"view_transform": text(), "look": text(), "exposure": number(-20, 20), "gamma": number(.01, 5)}, idempotent=True),
     tool("uv_unwrap", "Unwrap mesh with chosen projection and restores selection and mode.",
          {**OBJECT, "method": choice("SMART_PROJECT", "CUBE", "SPHERE", "CYLINDER", "ANGLE_BASED"),
           "margin": number(0, .25)}, ("name", "method"), destructive=True),
@@ -190,7 +191,7 @@ NEW_TOOLS = (
           "bone": text(), "indices": array(integer(0, 20000000), 1, 4096), "weight": number(0, 1)},
           "required": ["bone", "indices", "weight"]}, 1, 100)}, ("name", "armature", "groups")),
     tool("pose_bone", "Set local pose and optionally key channels.",
-         {**OBJECT, "bone": text(), **TRANSFORM, "frame": FRAMES}, ("name", "bone")),
+         {**OBJECT, "bone": text(), **TRANSFORM, "frame": FRAMES}, ("name", "bone"), idempotent=True),
     tool("add_bone_constraint", "Constrain a pose bone to an object or bone.",
          {**OBJECT, "bone": text(), "kind": choice("COPY_LOCATION", "COPY_ROTATION", "COPY_SCALE",
           "TRACK_TO", "DAMPED_TRACK", "CHILD_OF"), "target": text(), "target_bone": text(), "influence": number(0, 1)},
@@ -229,7 +230,7 @@ TOOLS_220 = (
     tool("get_property", 'Read an RNA value by path, e.g. render.film_transparent or ["custom"].',
          {**PROPERTY_OWNER, "path": PATH}, ("owner", "path"), read_only=True),
     tool("set_property", "Set RNA or custom scalar/array from JSON. ID pointers use exact datablock names. Reports hard limits.",
-         {**PROPERTY_OWNER, "path": PATH, "value_json": text(16000)}, ("owner", "path", "value_json")),
+         {**PROPERTY_OWNER, "path": PATH, "value_json": text(16000)}, ("owner", "path", "value_json"), idempotent=True),
     tool("undo", "Undo Chat MCP edits, one by default. Force overrides the manual-change guard.",
          {"steps": integer(1, 10), "force": FLAG}),
     tool("redo", "Redo Chat MCP edits, one by default. Force overrides the manual-change guard.",
@@ -238,7 +239,7 @@ TOOLS_220 = (
          PAGE, read_only=True),
     tool("get_selection", "Page selected object names with active object and mode.", PAGE, read_only=True),
     tool("set_selection", "Replace, add, remove or clear selection and optionally set the active object.",
-         {"names": NAMES, "mode": choice("REPLACE", "ADD", "REMOVE", "CLEAR"), "active": text()}),
+         {"names": NAMES, "mode": choice("REPLACE", "ADD", "REMOVE", "CLEAR"), "active": text()}, idempotent=True),
     tool("scene_tree", "Page collections and objects with parent and visibility. Defaults to a text outline.",
          {"root": text(), "format": choice("TEXT", "JSON"), "max_depth": integer(0, 32),
           "max_items": integer(1, 10000), **PAGE}, read_only=True),
@@ -254,15 +255,15 @@ TOOLS_220 = (
          ("names", "target", "relation")),
     tool("align_objects", "Align evaluated min, center or max on a world axis.",
          {"names": NAMES, "axis": AXIS, "mode": choice("MIN", "CENTER", "MAX"),
-          "reference": choice("FIRST", "LAST", "ACTIVE", "VALUE"), "value": number(-100000, 100000)}, ("names", "axis", "mode")),
+          "reference": choice("FIRST", "LAST", "ACTIVE", "VALUE"), "value": number(-100000, 100000)}, ("names", "axis", "mode"), idempotent=True),
     tool("distribute_objects", "Distribute bounds between first and last spatial endpoints on a world axis.",
-         {"names": NAMES, "axis": AXIS, "mode": choice("EVEN_GAP", "EVEN_CENTER")}, ("names", "axis", "mode")),
+         {"names": NAMES, "axis": AXIS, "mode": choice("EVEN_GAP", "EVEN_CENTER")}, ("names", "axis", "mode"), idempotent=True),
     tool("transform_objects", "Transform around group, origin, point or object pivot. Skips listed descendants.",
          {"names": NAMES, "translate": vector(), "rotate_degrees": vector(-3600, 3600),
           "scale": vector(0.001, 1000), "pivot": choice("GROUP_CENTER", "WORLD_ORIGIN", "POINT", "OBJECT"),
           "point": vector(), "pivot_object": text(), "space": choice("WORLD", "LOCAL")}, ("names",)),
     tool("camera_frame_objects", "Fit evaluated bounds in perspective or orthographic camera with fractional margin per side.",
-         {"names": NAMES, "camera": text(), "margin": number(0, .45), "adjust": choice("MOVE", "LENS")}, ("names",)),
+         {"names": NAMES, "camera": text(), "margin": number(0, .45), "adjust": choice("MOVE", "LENS")}, ("names",), idempotent=True),
     tool("objects_in_camera_view", "Page projected bounds, frame coverage and optional center-ray occluder.",
          {"names": NAMES, "camera": text(), "check_occlusion": FLAG, **PAGE}, read_only=True),
     tool("create_material_preset", "Build a procedural shader and optionally assign it to mesh objects.",
@@ -294,12 +295,12 @@ TOOLS_220 = (
          {"kind": choice("RIGID_BODY"), "start_frame": integer(1, 100000), "end_frame": integer(1, 100000)}),
     tool("mark_edges", "Mark seam, sharp, crease or bevel weight on selected source edges.",
          {**OBJECT, **EDGE_SELECT, "mark": choice("SEAM", "SHARP", "CREASE", "BEVEL_WEIGHT"),
-          "value": number(0, 1), "clear": FLAG}, ("name", "mark")),
+          "value": number(0, 1), "clear": FLAG}, ("name", "mark"), idempotent=True),
     tool("create_shape_key", "Add a relative shape key; creates Basis if needed.",
          {**OBJECT, "key": text(), "from_mix": FLAG}, ("name", "key")),
     tool("set_shape_key", "Set shape-key value, sliders, mute or relative key.",
          {**OBJECT, "key": text(), "value": number(-10, 10), "slider_min": number(-10, 10),
-          "slider_max": number(-10, 10), "mute": FLAG, "relative_key": text()}, ("name", "key")),
+          "slider_max": number(-10, 10), "mute": FLAG, "relative_key": text()}, ("name", "key"), idempotent=True),
     tool("displace_shape_key", "Offset source vertices in a shape key, with optional local falloff from selection.",
          {**OBJECT, "key": text(), **VERT_SELECT, "offset": vector(), "falloff_radius": number(.0001, 10000)}, ("name", "key", "offset")),
     tool("remove_shape_key", "Remove a shape key. Requires deletion.",
@@ -308,9 +309,9 @@ TOOLS_220 = (
          {**OBJECT, "preset": choice("SCATTER_ON_SURFACE", "GRID_ARRAY", "CURVE_TO_PIPE", "NOISE_DISPLACE"),
           "instance": text()}, ("name", "preset")),
     tool("set_geometry_nodes_input", "Set a preset input using JSON.",
-         {**OBJECT, "modifier": text(), "input": text(), "value_json": text(1000)}, ("name", "input", "value_json")),
+         {**OBJECT, "modifier": text(), "input": text(), "value_json": text(1000)}, ("name", "input", "value_json"), idempotent=True),
     tool("set_viewport_overlays", "Set viewport shading, overlay flags or X-ray persistently.",
-         CAPTURE_SETTINGS),
+         CAPTURE_SETTINGS, idempotent=True),
     tool("setup_studio", "Compose a floor or cyclorama, light rig and framed camera.",
          {"target": text(), "name_prefix": text(40), "floor": choice("PLANE", "CYCLORAMA"),
           "base_color": RGB, "margin": number(.02, .4)}, ("target",)),
@@ -332,7 +333,7 @@ TOOLS = {
              "target": vector(), "frame_object": text(), "distance": number(0.01, 100000),
              "azimuth": number(-360, 360), "elevation": number(-89.9, 89.9),
              "view": choice("PERSP", "ORTHO", "CAMERA"),
-             "shading": choice("SOLID", "MATERIAL", "RENDERED", "WIREFRAME")}),
+             "shading": choice("SOLID", "MATERIAL", "RENDERED", "WIREFRAME")}, idempotent=True),
         tool("execute_python", "Submit code for local review with Python permission. Poll the job for output.", {
              "code": {**text(60000), "description": "Multiline Blender Python source."}}, ("code",), destructive=True),
         tool("set_material_nodes", "Assign Principled material with linear RGB, transmission, emission or two-color noise.", {
@@ -348,9 +349,9 @@ TOOLS = {
         tool("create_collection", "Create a collection under the root or named parent.",
              {**OBJECT, "parent": text()}, ("name",)),
         tool("move_to_collection", "Move an object into a scene collection.",
-             {**OBJECT, "collection": text()}, ("name", "collection"), destructive=True),
+             {**OBJECT, "collection": text()}, ("name", "collection"), destructive=True, idempotent=True),
         tool("set_parent", "Set or clear parent. Keeps world transform by default.", {**OBJECT, "parent": text(), "keep_world": {"type":"boolean"}},
-             ("name",), destructive=True),
+             ("name",), destructive=True, idempotent=True),
         tool("create_curve", "Create a 3D polyline or Bézier curve. Bevel adds thickness.", {
              **OBJECT, "points": array(vector(), 2, 3000), "kind": choice("BEZIER", "POLY"),
              "cyclic": {"type":"boolean"}, "bevel_depth": number(0, 100), **TRANSFORM}, ("name", "points")),
@@ -367,12 +368,12 @@ TOOLS = {
              **OBJECT, "operand": text(), "operation": choice("UNION", "DIFFERENCE", "INTERSECT"),
              "apply": {"type":"boolean"}}, ("name", "operand", "operation")),
         tool("shade_auto_smooth", "Smooth faces and mark sharp edges by angle.", {
-             **OBJECT, "angle": number(0, 180)}, ("name",), destructive=True),
+             **OBJECT, "angle": number(0, 180)}, ("name",), destructive=True, idempotent=True),
         tool("set_world_background", "Set linear RGB, procedural sky or HDRI from Asset Folder/image.",
              {"mode": choice("COLOR", "SKY", "HDRI"), "color": vector(0, 1), "strength": number(0, 1000),
               "image": text(), "file": text(500), "sun_elevation": number(0, 90)}, ("mode",), destructive=True),
         tool("set_render_engine", "Select Cycles or installed EEVEE and optional samples.",
-             {"engine": choice("CYCLES", "EEVEE"), "samples": integer(1, 4096)}, ("engine",)),
+             {"engine": choice("CYCLES", "EEVEE"), "samples": integer(1, 4096)}, ("engine",), idempotent=True),
         tool("scene_info", "Read scene, camera, frame range and permissions.",
              read_only=True),
         tool("list_objects", "Page objects by name or type.", {
@@ -392,7 +393,7 @@ TOOLS = {
             **OBJECT, "vertices": array(vector(), 3, 3000),
             "faces": array(array(integer(0, 2999), 3, 4), 1, 3000), **TRANSFORM,
         }, ("name", "vertices", "faces")),
-        tool("set_object_transform", "Set supplied local transform channels. Rotations use XYZ degrees.", {**OBJECT, **TRANSFORM}, ("name",)),
+        tool("set_object_transform", "Set supplied local transform channels. Rotations use XYZ degrees.", {**OBJECT, **TRANSFORM}, ("name",), idempotent=True),
         tool("duplicate_object", "Copy an object and its data with optional transforms.", {
             **OBJECT, "new_name": text(), **TRANSFORM,
         }, ("name", "new_name")),
@@ -402,7 +403,7 @@ TOOLS = {
         }, ("name", "color"), destructive=True),
         tool("set_smooth_shading", "Set smooth shading on every mesh face.", {
             **OBJECT, "smooth": {"type": "boolean"},
-        }, ("name", "smooth")),
+        }, ("name", "smooth"), idempotent=True),
         tool("add_modifier", "Add modifier. Amount controls bevel/solidify; levels controls subdivision.", {
             **OBJECT, "kind": choice("bevel", "subdivision", "solidify", "weighted_normals", "ARRAY", "MIRROR", "DECIMATE", "REMESH",
                 "SCREW", "WIREFRAME", "DISPLACE", "SIMPLE_DEFORM", "SHRINKWRAP", "TRIANGULATE", "EDGE_SPLIT", "LATTICE", "CURVE"),
@@ -416,10 +417,10 @@ TOOLS = {
             **OBJECT, "location": vector(), "target": vector(), "lens_mm": number(10, 250),
         }, ("name", "location", "target")),
         tool("keyframe_transform", "Set transform channels and insert keys at a frame.", {**OBJECT, "frame": integer(-100000, 100000), **TRANSFORM}, ("name", "frame"),
-             destructive=True),
+             destructive=True, idempotent=True),
         tool("set_frame", "Set the timeline frame.", {
             "frame": integer(-100000, 100000),
-        }, ("frame",)),
+        }, ("frame",), idempotent=True),
         tool("delete_object", "Delete a scene object. Requires deletion permission.",
              OBJECT, ("name",), destructive=True),
     )
@@ -473,6 +474,12 @@ def _compact_schema(value):
 
 
 def tools_for_profile(profile):
+    """Build the wire ``tools/list`` payload for a Tool Set profile.
+
+    Keep the wire payload strictly under 60 KB for ``ALL`` (114 tools) so
+    Gemini Web Custom Connected Apps accept all 114 tools in a single sync;
+    full 4-key MCP annotations remain in ``TOOLS`` for introspection and tests.
+    """
     visible = []
     for name, tool in TOOLS.items():
         if not tool_is_visible(name, profile):

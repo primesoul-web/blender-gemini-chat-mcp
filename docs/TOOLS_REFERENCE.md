@@ -1,4 +1,4 @@
-# Blender Chat MCP 2.2.1 — Complete Tool Reference (114 Tools)
+# Blender Chat MCP 2.2.2 — Complete Tool Reference (114 Tools)
 
 This catalog is generated directly from [`blender_chat_mcp/tools.py`](../blender_chat_mcp/tools.py).
 
